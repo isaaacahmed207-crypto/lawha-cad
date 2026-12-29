@@ -77,7 +77,7 @@ async function showPage(p) {
   if (!p.recs) { if (!p.doc) { p.doc = await p.build(); p.lt = new LayerTable(p.doc); p.block = p.doc.modelSpace; p.light = true; p.mpu ||= F.pages.find(q => q.scaled)?.mpu || .001; p.scaled ||= F.pages.some(q => q.scaled && q.mpu === p.mpu); p.orig = p.kind === 'pdf'; }
     p.meas = []; p.added = new Set(); await buildRecs(p); }
   P = p; if (P.mpu == null) { const b = bounds(P), m = Math.max(b[2]-b[0], b[3]-b[1]) > 1000 ? .001 : 1; for (const q of F.pages) q.mpu = m; }
-  for (const r of P.recs) if (r.stale) refreshRec(r); rebuild(); if (P.view) Object.assign(V, P.view); else fit(); refreshUI();
+  for (const r of P.recs) if (r.stale) refreshRec(r); rebuild(); refreshUI(); resize(); if (P.view) Object.assign(V, P.view); else fit();
   const miss = {}; for (const r of P.recs) if (r.missing) miss[r.missing] = (miss[r.missing] || 0) + 1; const n = Object.values(miss).reduce((a, b) => a + b, 0); await busy('');
   if (!P.told) { P.told = 1; if (n) toast(`${n} عنصر مش ظاهرين هنا (${Object.keys(miss).slice(0, 3).join('، ')}) لكن محفوظين في الملف.`, 5000); else if (P.kind === 'pdf' && P.images && P.vectors < 30) toast('الصفحة دي صورة (سكان): تقدر تقيس وترسم عليها، لكن مفيش خطوط يتعمل لها SNAP.', 6500); else if (P.cut) toast('الصفحة تقيلة جدًا: قرأت أول 150 ألف خط للـSNAP والتعديل.', 5000); }
 }
