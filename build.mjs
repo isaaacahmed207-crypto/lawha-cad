@@ -1,0 +1,11 @@
+import { build } from 'esbuild'; import fs from 'fs';
+const n = 'node_modules/pdfjs-dist/'; fs.rmSync('dist', { recursive: true, force: true }); fs.mkdirSync('dist');
+await build({ entryPoints: { app: 'src/app.js' }, bundle: true, minify: true, format: 'esm', splitting: true, outdir: 'dist', target: 'es2022', chunkNames: 'chunk-[hash]', external: ['node:*', 'fs', 'path', 'module'], legalComments: 'none', keepNames: true, logLevel: 'info' });
+fs.copyFileSync(n + 'legacy/build/pdf.worker.min.mjs', 'dist/pdf.worker.js'); for (const f of ['jbig2.wasm', 'openjpeg.wasm', 'qcms_bg.wasm']) fs.copyFileSync(n + 'wasm/' + f, 'dist/' + f);
+for (const f of ['index.html', 'icon-192.png', 'icon-512.png']) fs.copyFileSync('src/' + f, 'dist/' + f);
+fs.writeFileSync('dist/manifest.webmanifest', JSON.stringify({ name: 'لوحة: DWG و DWF و PDF', short_name: 'لوحة', lang: 'ar', dir: 'rtl', start_url: './', scope: './', display: 'standalone', background_color: '#0c1114', theme_color: '#151b20', icons: [192, 512].flatMap(s => ['any', 'maskable'].map(p => ({ src: `icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose: p }))), file_handlers: [{ action: './', accept: { 'application/acad': ['.dwg'], 'application/dxf': ['.dxf'], 'model/vnd.dwf': ['.dwf', '.dwfx'], 'application/pdf': ['.pdf'] } }] }));
+const files = fs.readdirSync('dist'); fs.writeFileSync('dist/sw.js', `const C='lawha-${Date.now()}',L=${JSON.stringify(['./', ...files])};
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(L.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('lawha-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)))});`);
+fs.writeFileSync('dist/.nojekyll', '');

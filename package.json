@@ -1,0 +1,20 @@
+{
+  "name": "lawha",
+  "version": "1.0.0",
+  "description": "",
+  "type":"module","main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "AGPL-3.0-only",
+  "dependencies": {
+    "@node-projects/acad-ts": "^3.11.0",
+    "@rodeo.build/dwf": "^0.2.0",
+    "earcut": "^3.3.0",
+    "esbuild": "^0.28.2",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438"
+  }
+}
